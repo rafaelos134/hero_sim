@@ -20,7 +20,7 @@ docs/                   this site (MkDocs Material)
 |---|---|---|
 | `pytest` | lidar geometry, referees of all scenarios, noise model, examples/baselines/templates, version consistency | Python 3.10+, `numpy`, `pytest` |
 | `ruff check .` | lint (pyflakes, pycodestyle, import order, bugbear) | `ruff` |
-| `shellcheck run.sh kit/run.sh tools/*.sh tests/*.sh docker/*.sh` | shell scripts | `shellcheck` |
+| `shellcheck -S warning run.sh kit/run.sh tools/*.sh tests/*.sh docker/*.sh` | shell scripts | `shellcheck` |
 | `python tests/headless.py <scenario>` | controllers against the real physics, faster than real time, no ROS | Genesis (`.venv` or the simulator image) |
 | `tests/e2e.sh <scenario> [seconds] [launch args]` | simulator + bridge + nodes in Docker, topics present, node alive | Docker, images built |
 | `mkdocs build --strict` | documentation | `mkdocs-material` |
