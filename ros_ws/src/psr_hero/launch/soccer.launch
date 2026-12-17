@@ -1,0 +1,11 @@
+<launch>
+  <!-- blue / red: baseline | template | none -->
+  <arg name="blue" default="baseline"/>
+  <arg name="red" default="baseline"/>
+  <node unless="$(eval arg('blue') == 'none')" pkg="psr_hero" type="soccer_$(arg blue).py" name="soccer_blue" output="screen">
+    <param name="team" value="blue"/>
+  </node>
+  <node unless="$(eval arg('red') == 'none')" pkg="psr_hero" type="soccer_$(arg red).py" name="soccer_red" output="screen">
+    <param name="team" value="red"/>
+  </node>
+</launch>

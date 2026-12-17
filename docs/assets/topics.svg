@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>ROS topics of hero_sim, per robot and per scenario</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3c3f4a"/>
+    </marker>
+    <style>
+      .node{fill:#fbe9ec;stroke:#960b22;stroke-width:1.6}
+      .user{fill:#eef4fb;stroke:#2c5d9b;stroke-width:1.6}
+      .topic{fill:#ffffff;stroke:#3c3f4a;stroke-width:1.2}
+      .h{font-weight:700;font-size:15px;fill:#1d1d22}
+      .t{font-family:Menlo, Consolas, monospace;font-size:13px;fill:#1d1d22}
+      .s{font-size:11.5px;fill:#5b6070}
+      .ln{stroke:#3c3f4a;stroke-width:1.4;fill:none}
+      .tag{font-size:11px;fill:#960b22;font-weight:700}
+    </style>
+  </defs>
+  <rect width="960" height="420" fill="#ffffff"/>
+  <text class="h" x="20" y="26">ROS graph (N = 0 … robots − 1, 25 Hz)</text>
+
+  <ellipse class="node" cx="130" cy="215" rx="100" ry="40"/>
+  <text class="h" x="130" y="212" text-anchor="middle">/hero_bridge</text>
+  <text class="s" x="130" y="230" text-anchor="middle">simulator ⇄ ROS</text>
+
+  <ellipse class="user" cx="835" cy="215" rx="105" ry="40"/>
+  <text class="h" x="835" y="212" text-anchor="middle">your node</text>
+  <text class="s" x="835" y="230" text-anchor="middle">template / example / baseline</text>
+
+  <!-- published by the bridge -->
+  <g>
+    <rect class="topic" x="330" y="50" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="72">/hero_N/odom</text><text class="s" x="470" y="72">nav_msgs/Odometry</text>
+    <rect class="topic" x="330" y="92" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="114">/hero_N/laser</text><text class="s" x="470" y="114">sensor_msgs/LaserScan</text>
+    <rect class="topic" x="330" y="134" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="156">/game/state</text><text class="s" x="470" y="156">std_msgs/String (JSON)</text>
+    <rect class="topic" x="330" y="176" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="198">/hero_N/goal</text><text class="s" x="470" y="198">PointStamped</text><text class="tag" x="590" y="198">goto</text>
+    <rect class="topic" x="330" y="218" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="240">/ball/odom</text><text class="s" x="470" y="240">nav_msgs/Odometry</text><text class="tag" x="582" y="240">soccer</text>
+    <rect class="topic" x="330" y="260" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="282">/flag/{blue,red}</text><text class="s" x="490" y="282">PointStamped</text><text class="tag" x="602" y="282">ctf</text>
+    <rect class="topic" x="330" y="302" width="300" height="34" rx="6"/>
+    <text class="t" x="342" y="324">/hero_N/has_flag</text><text class="s" x="490" y="324">std_msgs/Bool</text><text class="tag" x="602" y="324">ctf</text>
+  </g>
+  <!-- subscribed by the bridge -->
+  <rect class="topic" x="330" y="356" width="300" height="34" rx="6" style="stroke:#2c5d9b"/>
+  <text class="t" x="342" y="378">/hero_N/cmd_vel</text><text class="s" x="476" y="378">geometry_msgs/Twist</text>
+  <text class="s" x="330" y="408">also accepted: /hero_N/velocity_controller/cmd_vel (real robot name), /hero_N/led (ColorRGBA)</text>
+
+  <path class="ln" d="M228 205 C 280 120, 290 70, 328 67" marker-end="url(#a)"/>
+  <path class="ln" d="M230 212 C 280 180, 300 130, 328 109" marker-end="url(#a)"/>
+  <path class="ln" d="M230 215 C 290 200, 300 160, 328 151" marker-end="url(#a)"/>
+  <path class="ln" d="M230 217 C 290 210, 300 195, 328 193" marker-end="url(#a)"/>
+  <path class="ln" d="M230 219 C 290 225, 300 235, 328 235" marker-end="url(#a)"/>
+  <path class="ln" d="M228 224 C 290 250, 300 275, 328 277" marker-end="url(#a)"/>
+  <path class="ln" d="M225 230 C 280 290, 300 315, 328 319" marker-end="url(#a)"/>
+  <g stroke="#3c3f4a">
+    <path class="ln" d="M632 67 C 700 80, 720 170, 734 200" marker-end="url(#a)"/>
+    <path class="ln" d="M632 109 C 690 120, 710 180, 732 205" marker-end="url(#a)"/>
+    <path class="ln" d="M632 151 C 680 160, 700 200, 731 210" marker-end="url(#a)"/>
+    <path class="ln" d="M632 193 L 730 213" marker-end="url(#a)"/>
+    <path class="ln" d="M632 235 L 730 219" marker-end="url(#a)"/>
+    <path class="ln" d="M632 277 C 690 270, 710 240, 732 226" marker-end="url(#a)"/>
+    <path class="ln" d="M632 319 C 690 300, 715 250, 736 232" marker-end="url(#a)"/>
+  </g>
+  <path class="ln" d="M780 250 C 740 330, 700 372, 632 373" marker-end="url(#a)" style="stroke:#2c5d9b"/>
+  <path class="ln" d="M328 373 C 250 372, 170 320, 140 257" marker-end="url(#a)" style="stroke:#2c5d9b"/>
+</svg>

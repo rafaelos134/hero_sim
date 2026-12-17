@@ -1,0 +1,11 @@
+.git
+.github
+.venv*
+**/__pycache__
+ros_ws/build
+ros_ws/devel
+ros_ws/.catkin_workspace
+dist
+site
+docs
+media

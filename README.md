@@ -1,0 +1,168 @@
+# hero_sim
+
+[![CI](https://github.com/verlab/hero_sim/actions/workflows/ci.yml/badge.svg)](https://github.com/verlab/hero_sim/actions/workflows/ci.yml)
+[![Docs](https://github.com/verlab/hero_sim/actions/workflows/docs.yml/badge.svg)](https://verlab.github.io/hero_sim/)
+[![Release](https://img.shields.io/github/v/release/verlab/hero_sim?sort=semver)](https://github.com/verlab/hero_sim/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A simulator of the [HeRo](https://github.com/verlab/hero_common) swarm robot for
+teaching ROS and mobile robot navigation. Physics runs in
+[Genesis](https://genesis-world.readthedocs.io/), control runs in **ROS 1 Noetic**
+(Python), and one script starts everything in Docker on Linux, macOS (Intel or
+Apple Silicon) and Windows (WSL2), with or without a GPU.
+
+Controllers use the topics of the real robot: they publish `/hero_N/cmd_vel` and
+read `/hero_N/laser` and `/hero_N/odom`, so code written in simulation runs on
+the HeRo with no changes to its interface.
+
+<p align="center">
+  <img src="docs/assets/media/soccer.gif" width="49%" alt="Robot soccer, three against three">
+  <img src="docs/assets/media/ctf.gif" width="49%" alt="Capture the flag, two against two">
+</p>
+
+**Documentation:** <https://verlab.github.io/hero_sim/>
+
+## Quick start
+
+Requirement: [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on macOS
+and Windows; on Windows run the commands in a WSL2 terminal).
+
+```bash
+git clone https://github.com/verlab/hero_sim.git
+cd hero_sim
+
+./run.sh setup            # build the images (first time: a few minutes)
+./run.sh demo avoid       # start the simulator, open http://localhost:8765, run the example
+```
+
+`./run.sh setup --pull` downloads the released images from GHCR instead of building
+them. Stop with `Ctrl-C` and `./run.sh down`. `./run.sh help` lists every command.
+
+<p align="center"><img src="docs/assets/media/web-goto.gif" width="720" alt="Web view: two robots in the goto scenario"></p>
+
+## Scenarios
+
+| | Scenario | Robots | Task | Ready-made nodes | Student template |
+|---|---|---|---|---|---|
+| <img src="docs/assets/media/avoid.png" width="150"> | `avoid` | 1 or 2 | drive around without touching the central cylinder, the walls or the other robot, using only the lidar | `avoid_example.py` | `avoid_template.py` |
+| <img src="docs/assets/media/goto.png" width="150"> | `goto` | 1 or 2 | reach goal after goal; a new goal appears when the robot arrives (click on the web view to move it) | `goto_example.py` | `goto_template.py` |
+| <img src="docs/assets/media/sumo.png" width="150"> | `sumo` | 2 | push the other robot out of a raised ring of radius 0.40 m | `sumo_baseline.py` | `sumo_template.py` |
+| <img src="docs/assets/media/soccer.png" width="150"> | `soccer` | 6 | three against three with a golf ball; blue (`hero_0..2`) attacks +x, red (`hero_3..5`) attacks −x | `soccer_baseline.py` | `soccer_template.py` |
+| <img src="docs/assets/media/ctf.png" width="150"> | `ctf` | 4 or 2 | capture the flag: take the enemy flag to your base; in your half, touching an opponent holds it for 4 s | `ctf_baseline.py` | `ctf_template.py` |
+
+`avoid` and `goto` ship worked examples. The game scenarios ship **baselines**:
+deliberately simple opponents to play against, not reference solutions.
+
+```bash
+./run.sh demo goto -n 2                         # two robots, worked example
+./run.sh demo sumo                              # baseline against baseline
+./run.sh up sumo                                # simulator + ROS only
+./run.sh launch sumo robot0:=template robot1:=baseline
+./run.sh launch soccer blue:=template red:=baseline
+./run.sh launch ctf blue:=template red:=baseline
+./run.sh node sumo_template.py _robot:=0 _opponent:=1
+```
+
+Launch arguments: `mode:=example|template` (`avoid`, `goto`), `robot0:=`/`robot1:=`
+(`sumo`) and `blue:=`/`red:=` (`ctf`, `soccer`), each `baseline`, `template` or `none`.
+Rules and arenas: [Scenarios](https://verlab.github.io/hero_sim/scenarios/).
+
+## Architecture
+
+![Architecture](docs/assets/architecture.svg)
+
+The simulator steps Genesis at 100 Hz, runs the referee and the lidar model, and
+streams the state as JSON lines over TCP at 50 Hz. The bridge turns it into ROS
+topics at 25 Hz, adds sensor noise and sends velocity commands back. Details:
+[Simulator architecture](https://verlab.github.io/hero_sim/architecture/).
+
+## ROS interface
+
+| Topic | Type | Direction | Content |
+|---|---|---|---|
+| `/hero_N/cmd_vel` | `geometry_msgs/Twist` | you → robot | `linear.x` (m/s, max 0.20) and `angular.z` (rad/s, max 4.0); the robot stops after 0.5 s without a command. `/hero_N/velocity_controller/cmd_vel` (real robot name) also works. |
+| `/hero_N/odom` | `nav_msgs/Odometry` | robot → you | pose in the `world` frame (x, y, yaw) and velocities, with noise; current variances in the covariance |
+| `/hero_N/laser` | `sensor_msgs/LaserScan` | robot → you | 8 beams, 0.037 to 0.5 m; beam `k` points at `−π + k·π/4`, beam 4 forward |
+| `/hero_N/led` | `std_msgs/ColorRGBA` | you → robot | hat colour in the web view |
+| `/hero_N/goal` | `geometry_msgs/PointStamped` | → you | current goal (`goto`) |
+| `/ball/odom` | `nav_msgs/Odometry` | → you | ball position and velocity, world frame (`soccer`) |
+| `/flag/blue`, `/flag/red` | `geometry_msgs/PointStamped` | → you | flag positions (`ctf`) |
+| `/hero_N/has_flag` | `std_msgs/Bool` | → you | robot N carries the enemy flag (`ctf`) |
+| `/game/state` | `std_msgs/String` | → you | JSON with score, time and round information |
+
+`N` runs from 0 to the number of robots minus 1. Per-scenario fields of
+`/game/state`: [ROS interface](https://verlab.github.io/hero_sim/ros-interface/).
+
+![ROS topics](docs/assets/topics.svg)
+
+## Sensor noise
+
+Odometry, lidar, ball and flag positions carry zero-mean Gaussian noise whose
+standard deviation drifts slowly (time scale 5 s) between a minimum and a maximum,
+independently per robot and sensor. `PSR_NOISE=0 ./run.sh up <scenario>` gives
+the exact values.
+
+| Quantity | σ drifts between | Largest error |
+|---|---|---|
+| position in `/hero_N/odom` (x and y) | 1 and 5 cm | 15 cm |
+| heading in `/hero_N/odom` | 1° and 5° | 15° |
+| speeds in `/hero_N/odom` | 0.5 and 2 cm/s; 0.02 and 0.1 rad/s | 3 σ_max |
+| each beam of `/hero_N/laser` | 2 and 8 mm | 2.4 cm |
+| `/ball/odom` position and velocity | 0.5 and 2 cm; 0.5 and 2 cm/s | 6 cm; 6 cm/s |
+| `/flag/blue`, `/flag/red` | 0.5 and 2 cm | 6 cm |
+
+A beam that hits nothing still reports exactly 0.5 m. More in
+[Sensor noise model](https://verlab.github.io/hero_sim/noise-model/).
+
+## Student kit
+
+`tools/build_kit.sh` builds `dist/hero_sim-kit-v<version>.zip`, a self-contained kit
+for students: slim simulator image with the Genesis 3D window, one folder per
+exercise with the template and a README, and the baselines as opponents. Each
+release attaches the zip. See [Student kit](https://verlab.github.io/hero_sim/student-kit/).
+
+## Repository layout
+
+```
+run.sh                  entry point (setup, up, demo, launch, node, shell, native, showcase)
+docker/                 simulator and ROS images, compose files (CPU and GPU)
+sim/psr_sim/            simulator: Genesis world, lidar, scenarios and referee, TCP hub, web view
+sim/assets/hero/        HeRo meshes (CC BY-NC-SA 4.0, see NOTICE.md)
+ros_ws/src/psr_hero/    ROS package: bridge, noise model, examples, baselines, templates, launch files
+kit/                    student kit sources (assembled by tools/build_kit.sh)
+tests/                  unit tests (no Genesis, no ROS), headless controller runs, Docker end-to-end
+tools/                  kit builder and documentation media scripts
+docs/                   documentation site (MkDocs Material)
+```
+
+## Development
+
+```bash
+pip install pytest numpy ruff
+pytest                      # unit tests: geometry, referees, noise model, controllers
+ruff check .
+tests/e2e.sh sumo 30 robot0:=template robot1:=baseline   # Docker end to end
+```
+
+Versioning, CI and the release process: [Development](https://verlab.github.io/hero_sim/development/).
+Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## Citation
+
+If you use hero_sim in teaching or research, please cite it ([CITATION.cff](CITATION.cff)):
+
+> Paulo Rezeck. *hero_sim: a Genesis simulator of HeRo swarm robots for ROS teaching*.
+> VeRLab, DCC/UFMG, 2026. <https://github.com/verlab/hero_sim>
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The HeRo 3D models in `sim/assets/hero/` (body, wheel, hat and flag meshes) come from
+[verlab/hero_common](https://github.com/verlab/hero_common) and are licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): they may be
+used for non-commercial purposes only, with attribution, and derivatives must use
+the same license. See [NOTICE.md](NOTICE.md).
+
+Developed at [VeRLab](https://www.verlab.dcc.ufmg.br/), Department of Computer
+Science (DCC), Universidade Federal de Minas Gerais (UFMG).

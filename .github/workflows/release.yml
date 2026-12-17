@@ -1,0 +1,118 @@
+name: Release
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'existing tag to (re)build the images for, e.g. v1.0.0', required: true }
+permissions: { contents: read }
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - id: v
+        name: the tag matches __version__
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' sim/psr_sim/__init__.py)
+          test "v$version" = "$TAG" || { echo "::error::tag $TAG does not match __version__ $version"; exit 1; }
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no [$version] section"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  kit:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - name: build the student kit
+        run: tools/build_kit.sh
+      - name: release notes from CHANGELOG.md
+        run: |
+          v=${{ needs.check.outputs.version }}
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
+          cat >> notes.md <<NOTES
+
+          ### Downloads
+
+          - **Student kit:** \`hero_sim-kit-v$v.zip\` below (unzip, then \`./run.sh build\`).
+          - **Docker images:** \`ghcr.io/verlab/hero_sim-sim:$v\` and \`ghcr.io/verlab/hero_sim-ros:$v\`
+            (linux/amd64 and linux/arm64); \`./run.sh setup --pull\` uses them.
+          - **Documentation:** https://verlab.github.io/hero_sim/
+          NOTES
+          cat notes.md
+      - name: create or update the GitHub release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          zip=dist/hero_sim-kit-v${{ needs.check.outputs.version }}.zip
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" --clobber
+          else
+            gh release create "$TAG" "$zip" --title "hero_sim ${{ needs.check.outputs.version }}" --notes-file notes.md --verify-tag
+          fi
+
+  images:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [sim, ros]
+        platform: [linux/amd64, linux/arm64]
+        include:
+          - { platform: linux/amd64, runner: ubuntu-24.04, arch: amd64 }
+          - { platform: linux/arm64, runner: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/${{ matrix.image }}.Dockerfile
+          platforms: ${{ matrix.platform }}
+          build-args: FLAVOR=cpu
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.check.outputs.version }}
+          outputs: type=image,name=ghcr.io/verlab/hero_sim-${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}-${{ matrix.arch }}
+      - name: keep the digest
+        run: |
+          mkdir -p digests
+          d="${{ steps.build.outputs.digest }}"
+          touch "digests/${d#sha256:}"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'digest-${{ matrix.image }}-${{ matrix.arch }}', path: digests/*, retention-days: 1 }
+
+  manifests:
+    needs: [check, images]
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix: { image: [sim, ros] }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'digest-${{ matrix.image }}-*', path: digests, merge-multiple: true }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: multi-arch tags
+        run: |
+          v=${{ needs.check.outputs.version }}
+          repo=ghcr.io/verlab/hero_sim-${{ matrix.image }}
+          refs=$(for d in digests/*; do printf '%s@sha256:%s ' "$repo" "$(basename "$d")"; done)
+          # shellcheck disable=SC2086
+          docker buildx imagetools create -t "$repo:$v" -t "$repo:${v%.*}" -t "$repo:latest" $refs
+          docker buildx imagetools inspect "$repo:$v"

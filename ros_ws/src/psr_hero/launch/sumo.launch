@@ -1,0 +1,13 @@
+<launch>
+  <!-- robot0 / robot1: baseline | template | none -->
+  <arg name="robot0" default="baseline"/>
+  <arg name="robot1" default="baseline"/>
+  <node unless="$(eval arg('robot0') == 'none')" pkg="psr_hero" type="sumo_$(arg robot0).py" name="sumo_0" output="screen">
+    <param name="robot" value="0"/>
+    <param name="opponent" value="1"/>
+  </node>
+  <node unless="$(eval arg('robot1') == 'none')" pkg="psr_hero" type="sumo_$(arg robot1).py" name="sumo_1" output="screen">
+    <param name="robot" value="1"/>
+    <param name="opponent" value="0"/>
+  </node>
+</launch>

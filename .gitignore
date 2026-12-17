@@ -1,0 +1,17 @@
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+ros_ws/build/
+ros_ws/devel/
+ros_ws/install/
+ros_ws/.catkin_workspace
+ros_ws/src/CMakeLists.txt
+.env
+*.log
+.DS_Store
+.showcase/
+dist/
+site/
+node_modules/

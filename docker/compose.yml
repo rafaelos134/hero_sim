@@ -1,0 +1,51 @@
+# Use through ./run.sh (it fills the variables below).
+name: hero-sim
+services:
+  sim:
+    build:
+      context: ..
+      dockerfile: docker/sim.Dockerfile
+      args:
+        FLAVOR: ${FLAVOR:-cpu}
+    image: ${SIM_IMAGE:-hero-sim-sim}:${FLAVOR:-cpu}
+    container_name: hero-sim-sim
+    command:
+      - python
+      - -m
+      - psr_sim
+      - --scenario
+      - ${SCENARIO:-avoid}
+      - --robots
+      - "${ROBOTS:-1}"
+      - --backend
+      - ${BACKEND:-cpu}
+      - --http-port
+      - "8000"
+    ports:
+      - "${WEB_PORT:-8765}:8000"
+    volumes:
+      - ../sim:/app/sim:ro  # the simulator code from this checkout (the image holds the dependencies)
+      - hero-sim-cache:/root/.cache  # Genesis kernel cache: later starts are faster
+    restart: "no"
+
+  ros:
+    build:
+      context: ..
+      dockerfile: docker/ros.Dockerfile
+    image: ${ROS_IMAGE:-hero-sim-ros}:latest
+    container_name: hero-sim-ros
+    depends_on:
+      - sim
+    volumes:
+      - ../ros_ws:/ws
+    environment:
+      - PSR_NOISE=${PSR_NOISE:-1}  # sensor noise on odom / laser / ball / flags (0: exact values)
+    command: ["roslaunch", "psr_hero", "bridge.launch", "host:=${SIM_HOST:-sim}"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: true
+    restart: "no"
+
+volumes:
+  hero-sim-cache:

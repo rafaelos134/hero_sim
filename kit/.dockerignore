@@ -1,0 +1,6 @@
+.venv
+.git
+exercises
+.flavor
+.sim.*
+**/__pycache__

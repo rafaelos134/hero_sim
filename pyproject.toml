@@ -1,0 +1,19 @@
+# Tooling configuration only (the simulator runs from sim/, the ROS package from ros_ws/).
+[tool.ruff]
+line-length = 130
+target-version = "py38"  # ROS Noetic ships Python 3.8; the simulator needs 3.10+
+extend-exclude = ["ros_ws/build", "ros_ws/devel", "dist", "site"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP031", "UP006", "UP007", "UP035", "UP045", "B905", "E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["psr_sim", "psr_hero"]
+
+[tool.ruff.lint.per-file-ignores]
+"sim/**" = ["UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

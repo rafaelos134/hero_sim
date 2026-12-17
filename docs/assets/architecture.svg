@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>hero_sim architecture: simulator container, TCP link, ROS bridge and user nodes</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3c3f4a"/>
+    </marker>
+    <style>
+      .box{fill:#ffffff;stroke:#3c3f4a;stroke-width:1.5;rx:10}
+      .grp{fill:#f4f5f8;stroke:#9aa0ae;stroke-width:1.5;stroke-dasharray:6 4}
+      .acc{fill:#fbe9ec;stroke:#960b22;stroke-width:1.5}
+      .h{font-weight:700;font-size:15px;fill:#1d1d22}
+      .t{fill:#3c3f4a}
+      .s{font-size:12px;fill:#5b6070}
+      .ln{stroke:#3c3f4a;stroke-width:1.6;fill:none}
+      .lbl{font-size:12px;fill:#960b22;font-weight:700}
+    </style>
+  </defs>
+  <rect width="960" height="430" fill="#ffffff"/>
+
+  <!-- simulator container -->
+  <rect class="grp" x="20" y="40" width="330" height="330" rx="14"/>
+  <text class="h" x="36" y="66">Simulator container</text>
+  <text class="s" x="36" y="84">image hero_sim-sim · python -m psr_sim</text>
+  <rect class="box" x="40" y="100" width="290" height="58" rx="10"/>
+  <text class="h" x="56" y="124">Genesis physics</text>
+  <text class="s" x="56" y="144">planar x, y, yaw bodies · 3D contact · 100 Hz</text>
+  <rect class="box" x="40" y="170" width="290" height="58" rx="10"/>
+  <text class="h" x="56" y="194">Scenario + referee</text>
+  <text class="s" x="56" y="214">avoid · goto · ctf · sumo · soccer · score</text>
+  <rect class="box" x="40" y="240" width="290" height="58" rx="10"/>
+  <text class="h" x="56" y="264">Lidar model</text>
+  <text class="s" x="56" y="284">8 ray casts per robot · 0.037–0.5 m</text>
+  <rect class="acc" x="40" y="310" width="290" height="46" rx="10"/>
+  <text class="h" x="56" y="331">Web view</text>
+  <text class="s" x="56" y="348">HTTP :8765 · /layout · /state · /reset · /goal</text>
+
+  <!-- ROS container -->
+  <rect class="grp" x="470" y="40" width="270" height="330" rx="14"/>
+  <text class="h" x="486" y="66">ROS container</text>
+  <text class="s" x="486" y="84">image hero_sim-ros · ROS 1 Noetic</text>
+  <rect class="box" x="490" y="100" width="230" height="58" rx="10"/>
+  <text class="h" x="506" y="124">roscore</text>
+  <text class="s" x="506" y="144">master + parameter server</text>
+  <rect class="acc" x="490" y="170" width="230" height="128" rx="10"/>
+  <text class="h" x="506" y="194">hero_bridge.py</text>
+  <text class="s" x="506" y="214">JSON ⇄ ROS messages</text>
+  <text class="s" x="506" y="232">sensor noise model</text>
+  <text class="s" x="506" y="250">50 Hz state → 25 Hz topics</text>
+  <text class="s" x="506" y="268">/hero_N/* · /ball/odom</text>
+  <text class="s" x="506" y="286">/flag/* · /game/state</text>
+
+  <!-- user nodes -->
+  <rect class="box" x="790" y="150" width="150" height="160" rx="10"/>
+  <text class="h" x="806" y="176">Your nodes</text>
+  <text class="s" x="806" y="198">rospy, Python 3</text>
+  <text class="s" x="806" y="222">*_template.py</text>
+  <text class="s" x="806" y="240">*_example.py</text>
+  <text class="s" x="806" y="258">*_baseline.py</text>
+  <text class="s" x="806" y="282">rostopic, rqt</text>
+
+  <!-- TCP link -->
+  <path class="ln" d="M330 214 L490 214" marker-end="url(#a)"/>
+  <path class="ln" d="M490 254 L330 254" marker-end="url(#a)"/>
+  <text class="lbl" x="352" y="186">TCP :11312</text>
+  <text class="s" x="352" y="203">JSON lines</text>
+  <text class="s" x="352" y="232">layout, state 50 Hz →</text>
+  <text class="s" x="352" y="272">← cmd_vel, led</text>
+
+  <!-- ROS topics -->
+  <path class="ln" d="M720 214 L790 214" marker-end="url(#a)"/>
+  <path class="ln" d="M790 254 L720 254" marker-end="url(#a)"/>
+  <text class="lbl" x="728" y="196">topics</text>
+
+  <!-- browser -->
+  <rect class="box" x="40" y="388" width="290" height="32" rx="8"/>
+  <text class="t" x="56" y="409">Browser · http://localhost:8765</text>
+  <path class="ln" d="M185 388 L185 358" marker-end="url(#a)"/>
+
+  <text class="s" x="400" y="400">Both containers start with ./run.sh up; ros_ws/ is mounted, so edits need no rebuild.</text>
+  <text class="s" x="400" y="418">The student kit runs the same simulator with the Genesis 3D window instead of the web view.</text>
+  <text class="h" x="20" y="24">hero_sim architecture</text>
+</svg>

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software in teaching or research, please cite it as below."
+title: "hero_sim: a Genesis simulator of HeRo swarm robots for ROS teaching"
+type: software
+authors:
+  - family-names: Rezeck
+    given-names: Paulo
+    affiliation: "VeRLab, Department of Computer Science (DCC), Universidade Federal de Minas Gerais (UFMG)"
+version: 1.0.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/verlab/hero_sim"
+url: "https://verlab.github.io/hero_sim/"
+keywords:
+  - robotics
+  - ROS
+  - simulation
+  - Genesis
+  - education
+  - swarm robotics
+  - HeRo

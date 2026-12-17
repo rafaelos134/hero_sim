@@ -1,0 +1,12 @@
+<launch>
+  <!-- the simulator bridge (roslaunch also starts roscore if needed) -->
+  <arg name="host" default="$(optenv PSR_SIM_HOST sim)"/>
+  <arg name="port" default="$(optenv PSR_SIM_PORT 11312)"/>
+  <!-- sensor noise on /hero_N/odom, /hero_N/laser and /ball/odom (PSR_NOISE=0 turns it off) -->
+  <arg name="noise" default="$(optenv PSR_NOISE 1)"/>
+  <node pkg="psr_hero" type="hero_bridge.py" name="hero_bridge" output="screen">
+    <param name="host" value="$(arg host)"/>
+    <param name="port" value="$(arg port)"/>
+    <param name="noise" value="$(arg noise)"/>
+  </node>
+</launch>

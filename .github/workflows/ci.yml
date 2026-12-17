@@ -1,0 +1,87 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install ruff
+      - name: ruff
+        run: ruff check --output-format=github .
+      - name: shellcheck
+        run: shellcheck -e SC1091 run.sh kit/run.sh tools/*.sh tests/*.sh docker/*.sh kit/docker/*.sh
+
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix: { python: ['3.10', '3.12'] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - run: pip install pytest numpy
+      - run: pytest -v
+
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:noetic-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: install catkin_lint
+        run: apt-get update && apt-get install -y --no-install-recommends python3-catkin-lint
+      - name: catkin_lint
+        run: catkin_lint -W1 ros_ws/src
+      - name: catkin_make
+        shell: bash
+        run: |
+          source /opt/ros/noetic/setup.bash
+          cd ros_ws && catkin_make
+      - name: Python 3.8 syntax of the ROS scripts
+        run: python3 -m py_compile ros_ws/src/psr_hero/scripts/*.py ros_ws/src/psr_hero/src/psr_hero/*.py
+      - name: launch files resolve
+        shell: bash
+        run: |
+          source ros_ws/devel/setup.bash
+          for f in ros_ws/src/psr_hero/launch/*.launch; do roslaunch --nodes "$f" >/dev/null; done
+          for args in "robot0:=template robot1:=baseline" "robot0:=baseline robot1:=none"; do
+            roslaunch --nodes psr_hero sumo.launch $args; done
+          roslaunch --nodes psr_hero ctf.launch robots:=2 blue:=template red:=baseline
+          roslaunch --nodes psr_hero soccer.launch blue:=template red:=baseline
+
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install mkdocs-material
+      - run: mkdocs build --strict
+
+  docker:
+    runs-on: ubuntu-24.04
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with: { driver: docker }
+      - name: build the ROS image
+        run: docker build -t hero-sim-ros:latest -f docker/ros.Dockerfile .
+      - name: build the simulator image (CPU)
+        run: docker build -t hero-sim-sim:cpu --build-arg FLAVOR=cpu -f docker/sim.Dockerfile .
+      - name: version
+        run: ./run.sh --version
+      - name: end to end, avoid with the worked example
+        run: tests/e2e.sh avoid 20
+      - name: end to end, sumo template against the baseline
+        run: tests/e2e.sh sumo 20 robot0:=template robot1:=baseline
+      - name: logs on failure
+        if: failure()
+        run: docker logs hero-sim-sim 2>&1 | tail -50; docker logs hero-sim-ros 2>&1 | tail -50
