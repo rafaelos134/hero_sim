@@ -36,7 +36,7 @@ jobs:
       - name: release notes from CHANGELOG.md
         run: |
           v=${{ needs.check.outputs.version }}
-          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} (/^## \[/ || /^\[[^]]*\]: /) && f {exit} f' CHANGELOG.md > notes.md
           cat >> notes.md <<NOTES
 
           ### Downloads
