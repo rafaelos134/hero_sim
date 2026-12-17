@@ -7,8 +7,8 @@ for teaching ROS and mobile robot navigation. Physics runs in
 (WSL2), with or without a GPU.
 
 <div class="grid2" markdown>
-![Robot soccer](assets/media/soccer.gif){ .shot }
-![Capture the flag](assets/media/ctf.gif){ .shot }
+![Robot soccer: the blue baseline scores against a standing red team](assets/media/soccer.gif){ .shot }
+![Capture the flag: the blue attacker brings the red flag home](assets/media/ctf.gif){ .shot }
 </div>
 
 ## Features

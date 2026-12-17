@@ -106,4 +106,9 @@ docker run --rm --network host -v "$PWD:/repo" -w /repo mcr.microsoft.com/playwr
 ```
 
 `tools/render_media.py` drives the scenarios with the same controllers as
-`tests/headless.py` (examples for `avoid` and `goto`, baselines for the games).
+`tests/headless.py` (examples for `avoid` and `goto`, baselines for the games) and draws
+the scoreboard, the referee's message and the `goto` goals on each frame. Each shot is a
+fixed window of a seeded run; the script fails if the expected outcome (a goal, a point,
+a robot pushed off the ring) is not announced by the referee inside the window, or if the
+`avoid` robot gets closer than 10 cm to anything. The sumo figure uses `ChargeDemo`, a
+small demo driver defined in the script for the figure only (it is not a sumo strategy).

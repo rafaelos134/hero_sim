@@ -7,6 +7,13 @@ The version lives in `sim/psr_sim/__init__.py` (`__version__`).
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation figures show the outcome of each scenario: the sumo push-off and fall,
+  a soccer goal, a capture-the-flag point, the `goto` goals as discs, and clean obstacle
+  avoidance. The scoreboard and the referee's message are drawn on every frame.
+  `tools/render_media.py` checks that the outcome happens in each recorded window.
+
 ## [1.0.0] - 2026-12-17
 
 First public release.

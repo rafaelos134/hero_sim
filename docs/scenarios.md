@@ -22,6 +22,9 @@ arena, x to the right and y up in the web view; angles are counter-clockwise.
 
 ![avoid](assets/media/avoid.gif){ .shot width="560" }
 
+*`avoid_example.py` with one robot: it starts facing the cylinder, turns away from it and
+then drives along the walls without touching them.*
+
 - Square arena of 2.0 × 2.0 m with walls, and an orange cylinder of radius 0.15 m in
   the centre.
 - `hero_0` starts at (−0.7, 0) facing +x; `hero_1` at (0.7, 0.4) facing −x.
@@ -35,9 +38,10 @@ arena, x to the right and y up in the web view; angles are counter-clockwise.
 
 ## `goto`: goal-to-goal navigation
 
-![goto](assets/media/web-goto.gif){ .shot width="640" }
+![goto](assets/media/goto.gif){ .shot width="560" }
 
-*The web view: goals are the coloured discs, lidar rays turn red when they hit something.*
+*`goto_example.py` with two robots: each drives to the disc of its colour; when it arrives
+the counter goes up and a new goal appears.*
 
 - Square arena of 2.0 × 2.0 m with walls and no obstacles.
 - Each robot has a goal, drawn as a disc of its colour and published on `/hero_N/goal`.
@@ -56,8 +60,9 @@ arena, x to the right and y up in the web view; angles are counter-clockwise.
 
 ![sumo](assets/media/sumo.gif){ .shot width="560" }
 
-*The baseline (`hero_1`, orange) against an untouched template that stands still. The template
-commands zero velocity, so it brakes with the same traction and a head-on push stalls at the edge.*
+*The baseline (`hero_1`, orange) against a demo driver used only for this figure (`hero_0`,
+blue), which drives straight at the opponent at the speed limit. It pushes the baseline over
+the edge; the referee announces "hero_0 wins" and the orange robot drops off the ring.*
 
 - Circular ring of radius **0.40 m**, raised 6 cm above the floor, with no wall.
 - A robot loses the round when its **centre** leaves the ring: it falls off. If both
@@ -65,8 +70,8 @@ commands zero velocity, so it brakes with the same traction and a head-on push s
   after **40 s**. After 2.5 s the robots return to the start and the next round begins.
 - `hero_0` (blue) starts near (−0.18, 0) facing +x and `hero_1` (orange) near
   (0.18, 0) facing −x, with a small random offset every round.
-- Both robots have the same traction: a head-on push is a stalemate. Angle of attack,
-  timing and the own position in the ring decide the bout.
+- Both robots have the same traction: two robots pushing head-on at the same speed
+  stall. Speed, angle of attack, timing and the own position in the ring decide the bout.
 - `/game/state`: `wins` (per robot), `draws`, `ring_radius`, `round_time`.
 
 ```bash
@@ -77,6 +82,9 @@ commands zero velocity, so it brakes with the same traction and a head-on push s
 ## `soccer`
 
 ![soccer](assets/media/soccer.gif){ .shot width="560" }
+
+*The blue baseline against an untouched red template, whose robots stand still: the blue
+striker pushes the ball into the red goal and the score goes to 1–0.*
 
 - Field of 1.8 × 1.2 m (x along the length) with boards, and a goal 0.40 m wide and
   0.10 m deep in the middle of each short side.
@@ -98,6 +106,10 @@ commands zero velocity, so it brakes with the same traction and a head-on push s
 ## `ctf`: capture the flag
 
 ![ctf](assets/media/ctf.gif){ .shot width="560" }
+
+*Baseline against baseline, a window of the game after 52 s (red has already scored once).
+The blue defender holds the red attacker, and the blue attacker carries the red flag home:
+"Point for blue!", 1–1.*
 
 - Square arena of 1.6 × 1.6 m, split at x = 0. Each half is tinted with its team colour.
 - **Blue**: base and flag at (−0.62, 0), robots `hero_0` (attacker) and `hero_1`
