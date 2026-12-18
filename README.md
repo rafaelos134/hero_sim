@@ -16,8 +16,9 @@ read `/hero_N/laser` and `/hero_N/odom`, so code written in simulation runs on
 the HeRo with no changes to its interface.
 
 <p align="center">
-  <img src="docs/assets/media/soccer.gif" width="49%" alt="Robot soccer: the blue baseline scores against a standing red team">
-  <img src="docs/assets/media/ctf.gif" width="49%" alt="Capture the flag, two against two: the blue attacker brings the red flag home">
+  <img src="docs/assets/media/sumo.gif" width="32%" alt="Sumo: one robot pushes the other off the raised ring">
+  <img src="docs/assets/media/soccer.gif" width="32%" alt="Robot soccer: the blue baseline scores against a standing red team">
+  <img src="docs/assets/media/ctf.gif" width="32%" alt="Capture the flag, two against two: the blue attacker brings the red flag home">
 </p>
 
 **Documentation:** <https://verlab.github.io/hero_sim/>

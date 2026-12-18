@@ -12,6 +12,7 @@ The version lives in `sim/psr_sim/__init__.py` (`__version__`).
 - Documentation figures show the outcome of each scenario: the sumo push-off and fall,
   a soccer goal, a capture-the-flag point, the `goto` goals as discs, and clean obstacle
   avoidance. The scoreboard and the referee's message are drawn on every frame.
+- The README and the home page show the sumo, soccer and capture-the-flag GIFs side by side.
 - The prebuilt GHCR images are private to the VeRLab organization; the docs and
   `run.sh` now say so and point everyone else to `./run.sh setup`.
   `tools/render_media.py` checks that the outcome happens in each recorded window.

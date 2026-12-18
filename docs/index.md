@@ -6,7 +6,8 @@ for teaching ROS and mobile robot navigation. Physics runs in
 (Python), and one script starts everything in Docker on Linux, macOS and Windows
 (WSL2), with or without a GPU.
 
-<div class="grid2" markdown>
+<div class="grid3" markdown>
+![Sumo: one robot pushes the other off the raised ring](assets/media/sumo.gif){ .shot }
 ![Robot soccer: the blue baseline scores against a standing red team](assets/media/soccer.gif){ .shot }
 ![Capture the flag: the blue attacker brings the red flag home](assets/media/ctf.gif){ .shot }
 </div>

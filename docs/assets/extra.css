@@ -1,3 +1,4 @@
 :root { --md-primary-fg-color: #960b22; --md-primary-fg-color--dark: #6e0718; }
 .md-typeset img.shot { border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+.md-typeset .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; }
 .md-typeset .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: .8rem; }
