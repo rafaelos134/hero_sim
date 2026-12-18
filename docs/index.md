@@ -32,7 +32,7 @@ for teaching ROS and mobile robot navigation. Physics runs in
 ```bash
 git clone https://github.com/verlab/hero_sim.git
 cd hero_sim
-./run.sh setup            # or: ./run.sh setup --pull (released images)
+./run.sh setup            # build the images (first time: a few minutes)
 ./run.sh demo avoid       # opens http://localhost:8765
 ```
 

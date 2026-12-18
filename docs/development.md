@@ -88,7 +88,8 @@ To release version `X.Y.Z`:
   (native runners), pushes them to `ghcr.io/verlab/hero_sim-sim` and
   `ghcr.io/verlab/hero_sim-ros` with the tags `X.Y.Z`, `X.Y` and `latest`.
 
-`./run.sh setup --pull` uses those images.
+The packages are private to the organization; `./run.sh setup --pull` uses them
+after `docker login ghcr.io` with an account that has access.
 
 ## Documentation media
 

@@ -14,7 +14,8 @@ hero_sim ${VERSION}: HeRo robot simulator (Genesis physics + ROS 1 Noetic)
 
 Everything in Docker (amd64 and arm64; Linux, macOS, Windows with WSL2):
   ./run.sh setup [--gpu] [--pull]      build the images (first time, a few minutes);
-                                       --pull downloads the released images instead
+                                       --pull downloads the released images (VeRLab members,
+                                       after docker login ghcr.io)
   ./run.sh up <scenario> [-n N] [--gpu]  start the simulator and ROS (roscore + bridge)
   ./run.sh demo <scenario> [-n N]      up + the example (avoid, goto) or baseline nodes
   ./run.sh launch <scenario> [args]    run a launch file, e.g. sumo robot0:=template
@@ -118,7 +119,7 @@ start_stack() {
 pull_images() {
   [ "${GPU:-0}" = 1 ] && die "only the CPU simulator image is published; build the GPU one with ./run.sh setup --gpu"
   local sim="$REGISTRY/hero_sim-sim:$VERSION" ros="$REGISTRY/hero_sim-ros:$VERSION"
-  { docker pull "$sim" && docker pull "$ros"; } || die "could not pull the images of version $VERSION (try ./run.sh setup without --pull)"
+  { docker pull "$sim" && docker pull "$ros"; } || die "could not pull the images of version $VERSION (the images are private to VeRLab: docker login ghcr.io, or run ./run.sh setup without --pull)"
   docker tag "$sim" hero-sim-sim:cpu
   docker tag "$ros" hero-sim-ros:latest
 }

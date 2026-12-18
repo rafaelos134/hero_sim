@@ -52,9 +52,14 @@ cd hero_sim
 | `hero-sim-sim:cpu` | Python 3.12, PyTorch (CPU), Genesis, the simulator dependencies | ~1.6 GB |
 | `hero-sim-ros:latest` | ROS 1 Noetic, rospy, rqt tools | ~2.8 GB |
 
-The first build takes a few minutes. Instead of building, `./run.sh setup --pull`
-downloads the images of the checked-out version from the GitHub Container Registry
-(`ghcr.io/verlab/hero_sim-sim` and `ghcr.io/verlab/hero_sim-ros`, amd64 and arm64).
+The first build takes a few minutes.
+
+!!! note "Prebuilt images (VeRLab members only)"
+    The release images on the GitHub Container Registry
+    (`ghcr.io/verlab/hero_sim-sim` and `ghcr.io/verlab/hero_sim-ros`, amd64 and arm64)
+    are private to the VeRLab organization. Members can log in with
+    `docker login ghcr.io` and use `./run.sh setup --pull` instead of building.
+    Everyone else builds the images locally with `./run.sh setup`.
 
 The simulator code itself (`sim/`) and the ROS workspace (`ros_ws/`) are mounted into
 the containers, so editing them needs no rebuild.

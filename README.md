@@ -35,8 +35,7 @@ cd hero_sim
 ./run.sh demo avoid       # start the simulator, open http://localhost:8765, run the example
 ```
 
-`./run.sh setup --pull` downloads the released images from GHCR instead of building
-them. Stop with `Ctrl-C` and `./run.sh down`. `./run.sh help` lists every command.
+Stop with `Ctrl-C` and `./run.sh down`. `./run.sh help` lists every command.
 
 <p align="center"><img src="docs/assets/media/web-goto.gif" width="720" alt="Web view: two robots in the goto scenario"></p>
 
