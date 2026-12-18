@@ -57,3 +57,37 @@ Code: [MIT](https://github.com/verlab/hero_sim/blob/main/LICENSE). HeRo meshes:
 only ([NOTICE.md](https://github.com/verlab/hero_sim/blob/main/NOTICE.md)).
 Developed at [VeRLab](https://www.verlab.dcc.ufmg.br/), DCC/UFMG. To cite the
 software, use [CITATION.cff](https://github.com/verlab/hero_sim/blob/main/CITATION.cff).
+
+## Citing HeRo
+
+If you also use the HeRo robot, please cite the HeRo papers:
+
+- P. Rezeck, H. Azpúrua, M. F. S. Corrêa, L. Chaimowicz. *HeRo 2.0: a low-cost robot for
+  swarm robotics research*. Autonomous Robots 47(7):879–903, 2023.
+  [doi:10.1007/s10514-023-10100-0](https://doi.org/10.1007/s10514-023-10100-0)
+- P. A. F. Rezeck, H. Azpúrua, L. Chaimowicz. *HeRo: An open platform for robotics research
+  and education*. LARS/SBR 2017, IEEE, pp. 1–6.
+  [doi:10.1109/SBR-LARS-R.2017.8215317](https://doi.org/10.1109/SBR-LARS-R.2017.8215317)
+
+```bibtex
+@article{rezeck2023hero,
+  author  = {Rezeck, Paulo and Azp{\'u}rua, H{\'e}ctor and Corr{\^e}a, Maur{\'i}cio F. S. and Chaimowicz, Luiz},
+  title   = {{HeRo} 2.0: a low-cost robot for swarm robotics research},
+  journal = {Autonomous Robots},
+  volume  = {47},
+  number  = {7},
+  pages   = {879--903},
+  year    = {2023},
+  doi     = {10.1007/s10514-023-10100-0}
+}
+
+@inproceedings{rezeck2017hero,
+  author    = {Rezeck, Paulo A. F. and Azp{\'u}rua, H{\'e}ctor and Chaimowicz, Luiz},
+  title     = {{HeRo}: An open platform for robotics research and education},
+  booktitle = {2017 Latin American Robotics Symposium (LARS) and 2017 Brazilian Symposium on Robotics (SBR)},
+  pages     = {1--6},
+  year      = {2017},
+  publisher = {IEEE},
+  doi       = {10.1109/SBR-LARS-R.2017.8215317}
+}
+```

@@ -13,6 +13,8 @@ The version lives in `sim/psr_sim/__init__.py` (`__version__`).
   a soccer goal, a capture-the-flag point, the `goto` goals as discs, and clean obstacle
   avoidance. The scoreboard and the referee's message are drawn on every frame.
 - The README and the home page show the sumo, soccer and capture-the-flag GIFs side by side.
+- README, docs home page and `CITATION.cff` cite the HeRo papers (LARS/SBR 2017 and
+  Autonomous Robots 2023).
 - The prebuilt GHCR images are private to the VeRLab organization; the docs and
   `run.sh` now say so and point everyone else to `./run.sh setup`.
   `tools/render_media.py` checks that the outcome happens in each recorded window.

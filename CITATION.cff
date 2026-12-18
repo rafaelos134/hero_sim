@@ -19,3 +19,38 @@ keywords:
   - education
   - swarm robotics
   - HeRo
+references:
+  - type: article
+    title: "HeRo 2.0: a low-cost robot for swarm robotics research"
+    authors:
+      - family-names: Rezeck
+        given-names: Paulo
+      - family-names: Azpúrua
+        given-names: Héctor
+      - family-names: Corrêa
+        given-names: Maurício F. S.
+      - family-names: Chaimowicz
+        given-names: Luiz
+    journal: Autonomous Robots
+    volume: 47
+    issue: 7
+    start: 879
+    end: 903
+    year: 2023
+    doi: 10.1007/s10514-023-10100-0
+  - type: conference-paper
+    title: "HeRo: An open platform for robotics research and education"
+    authors:
+      - family-names: Rezeck
+        given-names: Paulo A. F.
+      - family-names: Azpúrua
+        given-names: Héctor
+      - family-names: Chaimowicz
+        given-names: Luiz
+    collection-title: "2017 Latin American Robotics Symposium (LARS) and 2017 Brazilian Symposium on Robotics (SBR)"
+    publisher:
+      name: IEEE
+    start: 1
+    end: 6
+    year: 2017
+    doi: 10.1109/SBR-LARS-R.2017.8215317
