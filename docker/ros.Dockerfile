@@ -8,7 +8,16 @@ LABEL org.opencontainers.image.source="https://github.com/verlab/hero_sim" \
       org.opencontainers.image.licenses="MIT"
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# The ros:noetic image points apt at snapshots.ros.org, which can answer 403 Forbidden;
+# packages.ros.org still serves Noetic for focal, so fall back to it when the update fails.
+RUN if ! apt-get update; then \
+      curl -fsSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+         | gpg --dearmor -o /usr/share/keyrings/ros-archive-keyring.gpg \
+      && echo 'deb [signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros/ubuntu focal main' \
+         > /etc/apt/sources.list.d/ros1-snapshots.list \
+      && apt-get update; \
+    fi \
+    && apt-get install -y --no-install-recommends \
       build-essential cmake python3-numpy python3-scipy python3-matplotlib \
       ros-noetic-rqt-graph ros-noetic-rqt-plot \
     && rm -rf /var/lib/apt/lists/*
