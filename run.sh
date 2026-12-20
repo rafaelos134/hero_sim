@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One entry point for the HeRo simulator. Run ./run.sh help.
 set -euo pipefail
+CALLER_DIR=$PWD  # relative paths of controller files are taken from where run.sh was called
 cd "$(dirname "$0")"
 
 COMPOSE_FILE=docker/compose.yml
@@ -10,7 +11,7 @@ VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' sim/psr_sim/__init__.py)
 
 usage() {
   cat <<USAGE
-hero_sim ${VERSION}: HeRo robot simulator (Genesis physics + ROS 1 Noetic)
+hero_sim ${VERSION}: teaching platform for the HeRo robot (Genesis physics + ROS 1 Noetic)
 
 Everything in Docker (amd64 and arm64; Linux, macOS, Windows with WSL2):
   ./run.sh setup [--gpu] [--pull]      build the images (first time, a few minutes);
@@ -18,7 +19,11 @@ Everything in Docker (amd64 and arm64; Linux, macOS, Windows with WSL2):
                                        after docker login ghcr.io)
   ./run.sh up <scenario> [-n N] [--gpu]  start the simulator and ROS (roscore + bridge)
   ./run.sh demo <scenario> [-n N]      up + the example (avoid, goto) or baseline nodes
+  ./run.sh demo <scenario> <file.py>   up + your controller file against the baseline, e.g.
+                                       ./run.sh demo sumo my_sumo.py
+                                       (the other side: robot1:=other.py, red:=other.py)
   ./run.sh launch <scenario> [args]    run a launch file, e.g. sumo robot0:=template
+  ./run.sh check <folder|file.py>      check controller files against the league rules
   ./run.sh node <script.py> [args]     run one node, e.g. avoid_template.py _robot:=0
   ./run.sh shell                       bash inside the ROS container (rostopic, rqt_graph, ...)
   ./run.sh logs                        follow the logs of both containers
@@ -36,6 +41,23 @@ Options:   -n N robots   --gpu NVIDIA GPU (Linux + NVIDIA Container Toolkit)
            --no-open do not open the browser   --port P web view port (default 8765)
 Sensor noise: on by default; PSR_NOISE=0 ./run.sh up ... gives exact sensor values.
 Web view:  http://localhost:8765
+
+Real HeRo robots (see docs/real-robot.md):
+  ./run.sh real <file.py> [ros args]   run a controller file on the robots of a ROS master that
+                                       runs hero_bringup and the tag localization, e.g.
+                                       ROS_MASTER_URI=http://10.0.0.5:11311 ./run.sh real sumo.py _robot:=0 _opponent:=1
+
+Reinforcement learning (see docs/reinforcement-learning.md):
+  ./run.sh train sumo [args]           train a sumo policy with PPO (many rings in parallel; needs the
+                                       GPU image of ./run.sh setup --gpu), e.g. --phase 1 --name p1
+  ./run.sh export sumo <checkpoint> <file.py> [--fusion]
+                                       write the trained policy as one controller file, then
+                                       ./run.sh demo sumo <file.py>
+
+League (for the teacher; see docs/league.md):
+  ./run.sh league <league.json> [--final] [--port P]
+                                       fetch the teams' code from Git every minute, check it,
+                                       play every match headless and publish a web page
 USAGE
 }
 
@@ -133,6 +155,38 @@ showcase_stop() {
   docker ps -aq --filter "name=hero-sim-ros-" 2>/dev/null | xargs docker rm -f >/dev/null 2>&1 || true
 }
 
+main_side() {  # scenario: the launch argument that a bare file name drives
+  case "$1" in
+    avoid|goto) echo mode ;;
+    sumo) echo robot0 ;;
+    *) echo blue ;;
+  esac
+}
+
+stage_file() {  # host path: copy a controller file into the ROS container, print its path there
+  local src=$1
+  case "$src" in /*) ;; *) src="$CALLER_DIR/$src" ;; esac
+  [ -f "$src" ] || die "no such file: $1"
+  local dst
+  dst="/tmp/controllers/$(basename "$src")"
+  ros_exec mkdir -p /tmp/controllers >/dev/null
+  docker cp "$src" "hero-sim-ros:$dst" >/dev/null
+  echo "$dst"
+}
+
+stage_args() {  # scenario args...: sets ARGS, with every controller file copied into the container
+  local scenario=$1 a key val
+  shift
+  ARGS=()
+  for a in "$@"; do
+    case "$a" in
+      *:=*.py) key=${a%%:=*}; val=${a#*:=}; ARGS+=("$key:=$(stage_file "$val")") ;;
+      *.py) ARGS+=("$(main_side "$scenario"):=$(stage_file "$a")") ;;
+      *) ARGS+=("$a") ;;
+    esac
+  done
+}
+
 ros_exec() {  # command...: run inside the ROS container (no TTY when stdin is not a terminal)
   local tty=()
   [ -t 0 ] || tty=(-T)
@@ -171,8 +225,9 @@ case "$cmd" in
     parse_opts "$@"; start_stack
     extra=()
     case "$SCENARIO" in avoid|goto|ctf) extra=("robots:=$N") ;; esac
-    echo "running the demo nodes (Ctrl-C stops them; ./run.sh down stops the simulator)"
-    ros_exec roslaunch psr_hero "${SCENARIO}.launch" ${extra[@]+"${extra[@]}"} ${REST[@]+"${REST[@]}"}
+    stage_args "$SCENARIO" ${REST[@]+"${REST[@]}"}
+    echo "running the nodes (Ctrl-C stops them; ./run.sh down stops the simulator)"
+    ros_exec roslaunch psr_hero "${SCENARIO}.launch" ${extra[@]+"${extra[@]}"} ${ARGS[@]+"${ARGS[@]}"}
     ;;
 
   node)
@@ -186,7 +241,8 @@ case "$cmd" in
     need_docker; GPU=0; configure_flavor
     [ $# -ge 1 ] || die "usage: ./run.sh launch <scenario> [roslaunch args]"
     name=$1; shift
-    ros_exec roslaunch psr_hero "${name}.launch" "$@"
+    stage_args "$name" "$@"
+    ros_exec roslaunch psr_hero "${name}.launch" ${ARGS[@]+"${ARGS[@]}"}
     ;;
 
   shell)
@@ -203,6 +259,64 @@ case "$cmd" in
     need_docker; GPU=0; configure_flavor
     showcase_stop
     "${COMPOSE[@]}" down --remove-orphans
+    ;;
+
+  check)
+    [ $# -ge 1 ] || die "usage: ./run.sh check <folder|file.py> [--games sumo,ctf,soccer]"
+    command -v python3 >/dev/null || die "python3 not found"
+    lib=$PWD/league
+    cd "$CALLER_DIR"
+    PYTHONPATH=$lib exec python3 -m hero_league.check "$@"
+    ;;
+
+  real)
+    need_docker
+    [ $# -ge 1 ] || die "usage: ./run.sh real <file.py> [ros args], with ROS_MASTER_URI set"
+    src=$1; shift
+    case "$src" in /*) ;; *) src="$CALLER_DIR/$src" ;; esac
+    [ -f "$src" ] || die "no such file: $1"
+    docker image inspect hero-sim-ros >/dev/null 2>&1 || die "image hero-sim-ros does not exist: run ./run.sh setup"
+    master=${ROS_MASTER_URI:-http://localhost:11311}
+    echo "ROS master: $master (set ROS_MASTER_URI, and ROS_IP to this computer's address on the robots' network)"
+    tty=(); [ -t 0 ] && tty=(-it)
+    # host network: the robots and the master must reach the nodes of this container
+    docker run --rm ${tty[@]+"${tty[@]}"} --network host -e ROS_MASTER_URI="$master" -e ROS_IP="${ROS_IP:-}" \
+      -v "$PWD/ros_ws:/ws" -v "$(dirname "$src"):/controllers:ro" hero-sim-ros /ros-entrypoint.sh bash -c '
+        [ -n "$ROS_IP" ] || unset ROS_IP
+        rosrun psr_hero hero_real_adapter.py _robots:="[0, 1, 2, 3, 4, 5, 6, 7]" &
+        exec python3 /ws/src/psr_hero/scripts/run_file.py --real "$@"' real "/controllers/$(basename "$src")" "$@"
+    ;;
+
+  train|export)
+    need_docker
+    [ "${1:-}" = sumo ] || die "usage: ./run.sh $cmd sumo ... (sumo is the game with a training pipeline)"
+    shift
+    img=hero-sim-sim:cpu; gpu=()
+    if [ "$cmd" = train ]; then
+      if docker image inspect hero-sim-sim:gpu >/dev/null 2>&1; then
+        img=hero-sim-sim:gpu; gpu=(--gpus all)
+      else
+        echo "warning: no GPU image (./run.sh setup --gpu): training on the CPU is very slow (try --envs 64)" >&2
+      fi
+    fi
+    docker image inspect "$img" >/dev/null 2>&1 || die "image $img does not exist: run ./run.sh setup first"
+    script=/repo/rl/train_sumo.py; [ "$cmd" = export ] && script=/repo/rl/export_sumo.py
+    user=()  # write the results as the host user (rootless Docker already does)
+    grep -q rootless <<<"$(docker info -f '{{.SecurityOptions}}' 2>/dev/null)" || user=(--user "$(id -u):$(id -g)" -e HOME=/tmp)
+    docker run --rm ${gpu[@]+"${gpu[@]}"} ${user[@]+"${user[@]}"} -e PYTHONUNBUFFERED=1 \
+      -v "$PWD:/repo" -v "$CALLER_DIR:/work" -w /work "$img" python "$script" "$@"
+    ;;
+
+  league)
+    [ $# -ge 1 ] || die "usage: ./run.sh league <league.json> [--final] [--port P] (start from league/league.example.json)"
+    need_docker
+    cfg=$1; shift
+    case "$cfg" in /*) ;; *) cfg="$CALLER_DIR/$cfg" ;; esac
+    [ -f "$cfg" ] || die "no such file: $cfg (copy league/league.example.json and fill in the teams)"
+    docker image inspect hero-sim-sim:cpu >/dev/null 2>&1 && docker image inspect hero-sim-ros >/dev/null 2>&1 \
+      || die "the images are missing: run ./run.sh setup first"
+    docker run --rm -v "$PWD/ros_ws:/ws" hero-sim-ros /ros-entrypoint.sh true  # build the workspace once
+    PYTHONPATH=$PWD/league exec python3 -m hero_league "$cfg" "$@"
     ;;
 
   showcase)
