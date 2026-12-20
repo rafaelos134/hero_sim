@@ -5,11 +5,13 @@
 [![Release](https://img.shields.io/github/v/release/verlab/hero_sim?sort=semver)](https://github.com/verlab/hero_sim/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A simulator of the [HeRo](https://github.com/verlab/hero_common) swarm robot for
-teaching ROS and mobile robot navigation. Physics runs in
-[Genesis](https://genesis-world.readthedocs.io/), control runs in **ROS 1 Noetic**
-(Python), and one script starts everything in Docker on Linux, macOS (Intel or
-Apple Silicon) and Windows (WSL2), with or without a GPU.
+A teaching platform for the [HeRo](https://github.com/verlab/hero_common) swarm robot:
+a simulator for ROS and mobile robot navigation, exercises from obstacle avoidance to
+multi-robot games, a league server that runs a class competition from the teams' Git
+repositories, and a reinforcement-learning pipeline whose policies run as ordinary
+controller files. Physics runs in [Genesis](https://genesis-world.readthedocs.io/),
+control runs in **ROS 1 Noetic** (Python), and one script starts everything in Docker on
+Linux, macOS (Intel or Apple Silicon) and Windows (WSL2), with or without a GPU.
 
 Controllers use the topics of the real robot: they publish `/hero_N/cmd_vel` and
 read `/hero_N/laser` and `/hero_N/odom`, so code written in simulation runs on
@@ -38,6 +40,22 @@ cd hero_sim
 
 Stop with `Ctrl-C` and `./run.sh down`. `./run.sh help` lists every command.
 
+Run your own controller file against the baseline, check it against the league rules,
+and, for the teacher, run the class league:
+
+```bash
+./run.sh demo sumo my_sumo.py                  # your file drives hero_0, the baseline hero_1
+./run.sh demo soccer my_soccer.py red:=old.py  # against another file
+./run.sh check final-project/                  # sumo.py, ctf.py, soccer.py: the league rules
+./run.sh league league.json                    # teacher: the league server and its web page
+./run.sh train sumo --phase 1 --name p1        # reinforcement learning (GPU)
+./run.sh real my_sumo.py _robot:=0 _opponent:=1   # the same file on real HeRo robots
+```
+
+Guides: [League server](https://verlab.github.io/hero_sim/league/) (with Tailscale to
+open the page to the class), [Reinforcement learning](https://verlab.github.io/hero_sim/reinforcement-learning/),
+[Real HeRo robots](https://verlab.github.io/hero_sim/real-robot/).
+
 <p align="center"><img src="docs/assets/media/web-goto.gif" width="720" alt="Web view: two robots in the goto scenario"></p>
 
 ## Scenarios
@@ -64,7 +82,8 @@ deliberately simple opponents to play against, not reference solutions.
 ```
 
 Launch arguments: `mode:=example|template` (`avoid`, `goto`), `robot0:=`/`robot1:=`
-(`sumo`) and `blue:=`/`red:=` (`ctf`, `soccer`), each `baseline`, `template` or `none`.
+(`sumo`) and `blue:=`/`red:=` (`ctf`, `soccer`), each `baseline`, `template`, `none` or
+a controller file (`robot1:=my_sumo.py`).
 Rules and arenas: [Scenarios](https://verlab.github.io/hero_sim/scenarios/).
 
 ## Architecture
@@ -124,11 +143,13 @@ release attaches the zip. See [Student kit](https://verlab.github.io/hero_sim/st
 ## Repository layout
 
 ```
-run.sh                  entry point (setup, up, demo, launch, node, shell, native, showcase)
+run.sh                  entry point (setup, up, demo, launch, node, shell, check, league, train, real, ...)
 docker/                 simulator and ROS images, compose files (CPU and GPU)
 sim/psr_sim/            simulator: Genesis world, lidar, scenarios and referee, TCP hub, web view
 sim/assets/hero/        HeRo meshes (CC BY-NC-SA 4.0, see NOTICE.md)
 ros_ws/src/psr_hero/    ROS package: bridge, noise model, examples, baselines, templates, launch files
+league/hero_league/     league server: Git polling, checks, matches in Docker, web page
+rl/                     reinforcement learning for sumo: batched Genesis env, PPO, export to one file
 kit/                    student kit sources (assembled by tools/build_kit.sh)
 tests/                  unit tests (no Genesis, no ROS), headless controller runs, Docker end-to-end
 tools/                  kit builder and documentation media scripts

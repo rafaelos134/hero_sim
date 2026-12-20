@@ -1,5 +1,5 @@
 site_name: hero_sim
-site_description: Genesis simulator of HeRo swarm robots for ROS teaching — scenarios, ROS 1 bridge, student kit
+site_description: Teaching platform for HeRo swarm robots — Genesis simulator, ROS 1 bridge, exercises, league server, reinforcement learning
 site_url: https://verlab.github.io/hero_sim/
 repo_url: https://github.com/verlab/hero_sim
 repo_name: verlab/hero_sim
@@ -46,5 +46,8 @@ nav:
   - Writing a controller: writing-a-controller.md
   - Student kit: student-kit.md
   - Teaching guide: teaching-guide.md
+  - League server: league.md
+  - Reinforcement learning: reinforcement-learning.md
+  - Real HeRo robots: real-robot.md
   - Development: development.md
   - Changelog: changelog.md

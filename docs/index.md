@@ -1,9 +1,11 @@
 # hero_sim
 
-**hero_sim** simulates the [HeRo](https://github.com/verlab/hero_common) swarm robot
-for teaching ROS and mobile robot navigation. Physics runs in
-[Genesis](https://genesis-world.readthedocs.io/), control runs in ROS 1 Noetic
-(Python), and one script starts everything in Docker on Linux, macOS and Windows
+**hero_sim** is a teaching platform for the [HeRo](https://github.com/verlab/hero_common)
+swarm robot. It gathers what a robotics course needs around one robot: a simulator with
+the robot's ROS interface, exercises with a referee, a league server for class
+competitions, a reinforcement-learning pipeline and the way back to the real robot.
+Physics runs in [Genesis](https://genesis-world.readthedocs.io/), control runs in ROS 1
+Noetic (Python), and one script starts everything in Docker on Linux, macOS and Windows
 (WSL2), with or without a GPU.
 
 <div class="grid3" markdown>
@@ -27,6 +29,16 @@ for teaching ROS and mobile robot navigation. Physics runs in
   view on port 8765, and a native mode with the Genesis 3D window.
 - **Student kit.** A zip with a slim simulator image and one folder per exercise, built
   by CI on every release.
+- **Your file, one command.** `./run.sh demo sumo my_sumo.py` plays a student's file
+  against the baseline or another file; `./run.sh check` applies the league rules.
+- **League server.** `./run.sh league` fetches every team's code from Git each minute,
+  checks it, plays the matches headless and publishes standings, logs and a live view;
+  Tailscale opens the page to the class. See [League server](league.md).
+- **Reinforcement learning.** `./run.sh train sumo` trains a policy with PPO on thousands
+  of rings in parallel; `./run.sh export` turns it into one controller file. See
+  [Reinforcement learning](reinforcement-learning.md).
+- **Back to the robot.** `./run.sh real` runs the same file on real HeRo robots. See
+  [Real HeRo robots](real-robot.md).
 
 ## Quick start
 

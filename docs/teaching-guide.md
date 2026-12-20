@@ -43,11 +43,17 @@ not get a surprise.
 
 ## Running a class tournament
 
+For a league that runs by itself during the project, with the teams' code fetched from
+Git, checked, played and published on a web page, use the [League server](league.md).
+The steps below run single matches by hand, for example on the projector in class.
+
 The referee keeps the score in the web view and on `/game/state`, so a match needs no
 extra tooling.
 
-1. Collect one file per team, named after the team (e.g. `sumo_team_a.py`), and copy them
-   into `ros_ws/src/psr_hero/scripts/` with `chmod +x`.
+1. Collect one file per team. The quickest way is to pass the files directly:
+   `./run.sh demo sumo team_a/sumo.py robot1:=team_b/sumo.py`. Otherwise name them after
+   the team (e.g. `sumo_team_a.py`) and copy them into `ros_ws/src/psr_hero/scripts/` with
+   `chmod +x`.
 2. Start the scenario on the projector machine: `./run.sh up sumo` (or `soccer`, `ctf`).
 3. Start each side, from two terminals:
 

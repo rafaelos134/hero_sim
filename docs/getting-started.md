@@ -90,6 +90,8 @@ something), the score and the referee messages. **Reset** restarts the scenario;
 | `./run.sh up <scenario> [-n N]` | start the simulator, `roscore` and the bridge only |
 | `./run.sh launch <scenario> [args]` | run a launch file, e.g. `./run.sh launch sumo robot0:=template` |
 | `./run.sh node <script.py> [args]` | run one node, e.g. `./run.sh node goto_template.py _robot:=0` |
+| `./run.sh demo <scenario> <file.py>` | your controller file against the baseline, e.g. `./run.sh demo sumo my_sumo.py`; the other side with `robot1:=other.py` (`sumo`) or `red:=other.py` (`ctf`, `soccer`) |
+| `./run.sh check <folder or file>` | check controller files against the [league](league.md) rules |
 | `./run.sh shell` | a shell in the ROS container: `rostopic list`, `rostopic echo /hero_0/laser`, `rqt_graph` |
 | `./run.sh logs` | follow the logs of both containers |
 | `./run.sh down` | stop everything |
