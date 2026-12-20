@@ -1,12 +1,12 @@
 <launch>
-  <!-- robot0 / robot1: baseline | template | none -->
+  <!-- robot0 / robot1: baseline | template | none | a file (path ending in .py) -->
   <arg name="robot0" default="baseline"/>
   <arg name="robot1" default="baseline"/>
-  <node unless="$(eval arg('robot0') == 'none')" pkg="psr_hero" type="sumo_$(arg robot0).py" name="sumo_0" output="screen">
+  <node unless="$(eval arg('robot0') == 'none')" pkg="psr_hero" type="$(eval 'run_file.py' if arg('robot0').endswith('.py') else 'sumo_' + arg('robot0') + '.py')" args="$(eval arg('robot0') if arg('robot0').endswith('.py') else '')" name="sumo_0" output="screen">
     <param name="robot" value="0"/>
     <param name="opponent" value="1"/>
   </node>
-  <node unless="$(eval arg('robot1') == 'none')" pkg="psr_hero" type="sumo_$(arg robot1).py" name="sumo_1" output="screen">
+  <node unless="$(eval arg('robot1') == 'none')" pkg="psr_hero" type="$(eval 'run_file.py' if arg('robot1').endswith('.py') else 'sumo_' + arg('robot1') + '.py')" args="$(eval arg('robot1') if arg('robot1').endswith('.py') else '')" name="sumo_1" output="screen">
     <param name="robot" value="1"/>
     <param name="opponent" value="0"/>
   </node>

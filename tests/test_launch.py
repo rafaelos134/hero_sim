@@ -29,10 +29,13 @@ def test_node_types_exist(launch):
         if node.get("pkg") != "psr_hero":
             continue
         typ = node.get("type")
-        args = re.findall(r"\$\(arg (\w+)\)", typ)
-        options = [CHOICES[launch][a] for a in args] or [[None]]
-        for value in options[0]:
-            script = re.sub(r"\$\(arg \w+\)", value, typ) if value else typ
+        # type="$(eval 'run_file.py' if arg('A').endswith('.py') else 'prefix_' + arg('A') + '.py')"
+        m = re.search(r"else '(\w+_)' \+ arg\('(\w+)'\) \+ '\.py'", typ)
+        scripts = [m.group(1) + value + ".py" for value in CHOICES[launch][m.group(2)]] if m else [typ]
+        if m:
+            scripts.append("run_file.py")
+            assert f"arg('{m.group(2)}')" in node.get("args", ""), f"{launch}: run_file.py needs the file in args"
+        for script in scripts:
             path = PKG / "scripts" / script
             assert path.exists(), f"{launch} names {script}"
             assert os.access(path, os.X_OK), f"{script} is not executable"
