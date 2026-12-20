@@ -1,0 +1,18 @@
+{
+  "title": "Robotic Systems 2026/2: HeRo league",
+  "games": ["sumo", "ctf", "soccer"],
+  "folder": "final-project",
+  "branch": "main",
+  "final_tag": "final",
+  "poll_seconds": 60,
+  "duration": {"sumo": 120, "ctf": 90, "soccer": 90},
+  "sumo_first_to": 2,
+  "noise": true,
+  "workers": 1,
+  "port": 8800,
+  "teams": [
+    {"name": "Team A", "repo": "https://github.com/student-a/hero-project.git"},
+    {"name": "Team B", "repo": "git@github.com:student-b/hero-project.git", "branch": "league"},
+    {"name": "Baseline", "baseline": true, "podium": false}
+  ]
+}

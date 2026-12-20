@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeRo league</title>
+<style>
+  :root { --bg:#f4f4f6; --fg:#1d1d22; --panel:#ffffff; --line:#d5d5dc; --accent:#960b22; --ok:#1b7f3b; --bad:#b3261e; --muted:#6b6b76; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --fg:#ececf1; --panel:#202026; --line:#3a3a44; --accent:#fbae40; --ok:#5cc97f; --bad:#f2827a; --muted:#9a9aa6; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; padding:10px 16px;
+           background:var(--panel); border-bottom:1px solid var(--line); }
+  h1 { font-size:17px; margin:0; color:var(--accent); }
+  h2 { font-size:15px; margin:22px 0 8px; }
+  main { padding:4px 16px 24px; max-width:1200px; }
+  .muted { color:var(--muted); font-size:13px; }
+  table { border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+  th, td { padding:5px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr:last-child td { border-bottom:none; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .ref td { color:var(--muted); }
+  a { color:var(--accent); }
+  code { font-size:13px; }
+  details summary { cursor:pointer; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">HeRo league</h1>
+  <span id="mode"></span>
+  <span id="info" class="muted"></span>
+  <span id="conn" class="bad"></span>
+</header>
+<main>
+  <section id="now"></section>
+  <h2>Standings</h2>
+  <div class="scroll"><table id="table"></table></div>
+  <p class="muted">Win 3 points, draw 1. Score = (wins + draws/2) / matches. Matches that failed for system reasons are not counted.</p>
+  <h2>Teams</h2>
+  <div class="scroll"><table id="teams"></table></div>
+  <h2>Matches</h2>
+  <div class="scroll"><table id="matches"></table></div>
+  <p class="muted">The JSON behind this page: <a href="api/state">api/state</a>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = t => { if (!t) return ''; const s = Date.now()/1000 - t;
+  return s < 90 ? `${Math.round(s)} s ago` : s < 5400 ? `${Math.round(s/60)} min ago` : s < 129600 ? `${Math.round(s/3600)} h ago` : new Date(t*1000).toLocaleString(); };
+const GAME = {sumo:'Sumo', ctf:'Capture the flag', soccer:'Soccer'};
+
+function render(d) {
+  const name = Object.fromEntries(d.teams.map(t => [t.slug, t.name]));
+  const podium = Object.fromEntries(d.teams.map(t => [t.slug, t.podium]));
+  $('title').textContent = d.title;
+  document.title = d.title;
+  $('mode').textContent = d.mode === 'final' ? (d.done ? 'Final (finished)' : 'Final') : `League, cycle ${d.cycle}`;
+  $('info').textContent = d.mode === 'final' ? `${d.total_matches} matches` :
+    `code fetched ${ago(d.last_poll)} (every ${d.poll_seconds} s) · ${d.total_matches} matches played`;
+
+  $('now').innerHTML = d.running.length ? '<h2>Now playing</h2>' + d.running.map(m =>
+    `<p>${GAME[m.game]}: <b>${esc(name[m.blue])}</b> (blue) vs <b>${esc(name[m.red])}</b> (red) ` +
+    (m.live ? `· <a href="live/?m=${m.id}" target="_blank">watch live</a>` : '<span class="muted">starting…</span>') + '</p>').join('') : '';
+
+  let h = '<tr><th>#</th><th>Team</th><th class="n">Points</th>' +
+    d.games.map(g => `<th class="n">${GAME[g]}<br>pts</th><th class="n">W/D/L</th><th class="n">score</th>`).join('') + '</tr>';
+  let rank = 0;
+  for (const r of d.table) {
+    const ref = !podium[r.team];
+    if (!ref) rank++;
+    h += `<tr class="${ref ? 'ref' : ''}"><td>${ref ? '–' : rank}</td><td>${esc(name[r.team])}${ref ? ' <span class="muted">(reference)</span>' : ''}</td><td class="n"><b>${r.points}</b></td>` +
+      d.games.map(g => { const x = r.games[g];
+        return `<td class="n">${x.points}</td><td class="n">${x.w}/${x.d}/${x.l}</td><td class="n">${x.score == null ? '' : x.score.toFixed(2)}</td>`; }).join('') + '</tr>';
+  }
+  $('table').innerHTML = h;
+
+  h = '<tr><th>Team</th><th>Version</th>' + d.games.map(g => `<th>${GAME[g]}</th>`).join('') + '</tr>';
+  for (const t of d.teams) {
+    const ver = t.error ? `<span class="bad">${esc(t.error)}</span>` : t.rev ?
+      `<code>${esc(t.rev)}</code> <span class="muted">${ago(t.when)}</span><br><span class="muted">${esc(t.message)}</span>` : '<span class="muted">not fetched yet</span>';
+    h += `<tr><td>${esc(t.name)}</td><td>${ver}</td>` + d.games.map(g => {
+      const e = (t.checks || {})[g];
+      if (!e) return '<td class="muted">–</td>';
+      return e.length ? `<td class="bad"><details><summary>✗ fails</summary>${e.map(esc).join('<br>')}</details></td>` : '<td class="ok">✓ ok</td>';
+    }).join('') + '</tr>';
+  }
+  $('teams').innerHTML = h;
+
+  h = '<tr><th>#</th><th>Game</th><th>Blue</th><th class="n">Score</th><th>Red</th><th>Logs</th><th></th></tr>';
+  for (const m of d.matches) {
+    const win = s => m.winner === s ? '<b>' + esc(name[m[s]]) + '</b>' : esc(name[m[s]]);
+    const score = m.status === 'done' ? `${m.blue_score} x ${m.red_score}` : '';
+    const logs = m.forfeit ? '' : `<a href="logs/${m.id}/blue.log" target="_blank">blue</a> · <a href="logs/${m.id}/red.log" target="_blank">red</a> · <a href="logs/${m.id}/sim.log" target="_blank">sim</a>`;
+    let note = '';
+    if (m.status === 'error') note = `<span class="muted">not counted: ${esc(m.reason)}</span>`;
+    else if (m.forfeit && m.forfeit.length) note = `<span class="bad">invalid file: ${m.forfeit.map(s => esc(name[m[s]])).join(', ')}</span>`;
+    else if (m.errors && m.errors.length) note = `<span class="bad">traceback in ${m.errors.map(s => esc(name[m[s]])).join(', ')}</span>`;
+    h += `<tr><td class="muted">${m.id}</td><td>${GAME[m.game]}</td><td>${win('blue')}</td><td class="n">${score}</td><td>${win('red')}</td><td>${logs}</td><td>${note}</td></tr>`;
+  }
+  $('matches').innerHTML = h;
+}
+
+async function refresh() {
+  try {
+    render(await (await fetch('api/state')).json());
+    $('conn').textContent = '';
+  } catch (e) {
+    $('conn').textContent = 'no connection to the league server';
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

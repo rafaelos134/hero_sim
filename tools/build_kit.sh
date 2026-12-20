@@ -28,6 +28,10 @@ cp -R sim/psr_sim "$OUT/sim/"
 rm -rf "$OUT/sim/psr_sim/web" "$OUT/sim/psr_sim/web.py"
 cp LICENSE NOTICE.md "$OUT/"
 
+# the static checks of the league server (./run.sh check)
+mkdir -p "$OUT/tools"
+cp league/hero_league/check.py "$OUT/tools/check.py"
+
 # ROS bridge package (baked into the ROS image)
 B="$OUT/ros/psr_hero"
 mkdir -p "$B/launch" "$B/scripts" "$B/src"

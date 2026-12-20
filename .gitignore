@@ -15,3 +15,6 @@ ros_ws/src/CMakeLists.txt
 dist/
 site/
 node_modules/
+league_data/
+league.json
+rl/runs/

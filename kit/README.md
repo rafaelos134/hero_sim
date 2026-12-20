@@ -101,6 +101,7 @@ Commands:
 | `./run.sh sim <scenario> [-n N]` | only open the simulator |
 | `./run.sh shell` | a terminal in the running ROS container (`rostopic`, `rosnode`, ...) |
 | `./run.sh logs` | simulator messages |
+| `./run.sh check <folder or file>` | check your files against the league rules before you push (needs `python3`) |
 | `./run.sh down` | close everything |
 | `./run.sh version` | version of the kit |
 

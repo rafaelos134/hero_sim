@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Entry point of the HeRo simulation kit. Run ./run.sh help.
 set -euo pipefail
+CALLER_DIR=$PWD  # ./run.sh check takes paths from where it was called
 cd "$(dirname "$0")"
 
 TORCH_VERSION=2.14.1
@@ -18,6 +19,7 @@ HeRo simulation kit (Genesis + ROS 1 Noetic)
   ./run.sh sim <scenario> [-n N]     only open the simulator
   ./run.sh shell                     terminal in the running ROS container (rostopic, rosnode, ...)
   ./run.sh logs                      simulator messages
+  ./run.sh check <folder|file.py>    check your files against the league rules (before you push)
   ./run.sh down                      close everything
   ./run.sh version                   print the version of the kit
 
@@ -256,6 +258,13 @@ case "$cmd" in
     docker exec -it hero-sim-kit-ros /ros-entrypoint.sh bash
     ;;
   logs) sim_logs ;;
+  check)
+    [ $# -ge 1 ] || die "usage: ./run.sh check <folder|file.py> (e.g. ./run.sh check exercises/sumo/sumo.py)"
+    command -v python3 >/dev/null || die "python3 not found"
+    tool=$PWD/tools/check.py
+    cd "$CALLER_DIR"
+    exec python3 "$tool" "$@"
+    ;;
   down)
     need_docker
     docker rm -f hero-sim-kit-ros >/dev/null 2>&1 || true
