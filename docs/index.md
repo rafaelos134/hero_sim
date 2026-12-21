@@ -16,8 +16,9 @@ Noetic (Python), and one script starts everything in Docker on Linux, macOS and 
 
 ## Features
 
-- **Same interface as the real robot.** Controllers publish `/hero_N/cmd_vel` and read
-  `/hero_N/odom` and the 8-beam `/hero_N/laser`, as on the HeRo.
+- **The real robot's interface.** Controllers publish `/hero_N/cmd_vel` and read
+  `/hero_N/odom` and the 8-beam `/hero_N/laser`, with the HeRo's message types; an
+  adapter maps them to the real robot's topics (see [Real HeRo robots](real-robot.md)).
 - **Five scenarios with a referee**: obstacle avoidance, goal-to-goal navigation, sumo,
   robot soccer and capture the flag, from one robot to six.
 - **Realistic sensors.** The lidar is ray-cast against walls, obstacles, robots and the

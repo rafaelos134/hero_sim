@@ -13,9 +13,11 @@ controller files. Physics runs in [Genesis](https://genesis-world.readthedocs.io
 control runs in **ROS 1 Noetic** (Python), and one script starts everything in Docker on
 Linux, macOS (Intel or Apple Silicon) and Windows (WSL2), with or without a GPU.
 
-Controllers use the topics of the real robot: they publish `/hero_N/cmd_vel` and
-read `/hero_N/laser` and `/hero_N/odom`, so code written in simulation runs on
-the HeRo with no changes to its interface.
+Controllers use the message types and topic names of the real robot: they publish
+`/hero_N/cmd_vel` and read `/hero_N/laser` and `/hero_N/odom`. On the real HeRo the
+command, the arena pose and the laser come on slightly different topics
+(`velocity_controller/cmd_vel`, the AprilTag pose on `/hero_N/pose`, a 16-value laser);
+`./run.sh real` remaps them, so the same file runs on the robot without changes.
 
 <p align="center">
   <img src="docs/assets/media/sumo.gif" width="32%" alt="Sumo: one robot pushes the other off the raised ring">

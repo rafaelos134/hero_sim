@@ -18,8 +18,10 @@ simulator and exposes the robots with the topic names of the real HeRo. `N` runs
 | `/hero_N/goal` | `geometry_msgs/PointStamped` | → you | current goal in `world` (`goto` only) |
 | `/hero_N/has_flag` | `std_msgs/Bool` | → you | robot N carries the enemy flag (`ctf` only) |
 
-On a real HeRo the pose comes from an overhead ArUco tracker; the simulator publishes
-it on `/hero_N/odom` with comparable noise.
+On a real HeRo the arena pose comes from an overhead AprilTag tracker fused with the
+wheel odometry, on `/hero_N/pose`, and the laser has 16 values at about 5 Hz; the
+simulator publishes the pose on `/hero_N/odom` with comparable noise. `./run.sh real`
+bridges the difference: see [Real HeRo robots](real-robot.md).
 
 ### The 8-beam lidar
 
