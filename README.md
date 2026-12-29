@@ -1,7 +1,7 @@
 # hero_sim
 
-[![CI](https://github.com/verlab/hero_sim/actions/workflows/ci.yml/badge.svg)](https://github.com/verlab/hero_sim/actions/workflows/ci.yml)
-[![Docs](https://github.com/verlab/hero_sim/actions/workflows/docs.yml/badge.svg)](https://verlab.github.io/hero_sim/)
+[![CI](https://github.com/rafaelos134/hero_sim/actions/workflows/ci.yml/badge.svg)](https://github.com/rafaelos134/hero_sim/actions/workflows/ci.yml)
+[![Docs](https://github.com/rafaelos134/hero_sim/actions/workflows/docs.yml/badge.svg)](https://rafaelos134.github.io/hero_sim/)
 [![Release](https://img.shields.io/github/v/release/verlab/hero_sim?sort=semver)](https://github.com/verlab/hero_sim/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -25,7 +25,11 @@ command, the arena pose and the laser come on slightly different topics
   <img src="docs/assets/media/ctf.gif" width="32%" alt="Capture the flag, two against two: the blue attacker brings the red flag home">
 </p>
 
-**Documentation:** <https://verlab.github.io/hero_sim/>
+**Documentation:** <https://rafaelos134.github.io/hero_sim/>
+
+This is a fork of [verlab/hero_sim](https://github.com/verlab/hero_sim) with the class
+league server, the reinforcement-learning pipeline and the real-robot adapter; the
+documentation of the original is at <https://verlab.github.io/hero_sim/>.
 
 ## Quick start
 
@@ -33,7 +37,7 @@ Requirement: [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on ma
 and Windows; on Windows run the commands in a WSL2 terminal).
 
 ```bash
-git clone https://github.com/verlab/hero_sim.git
+git clone https://github.com/rafaelos134/hero_sim.git
 cd hero_sim
 
 ./run.sh setup            # build the images (first time: a few minutes)
@@ -86,7 +90,7 @@ deliberately simple opponents to play against, not reference solutions.
 Launch arguments: `mode:=example|template` (`avoid`, `goto`), `robot0:=`/`robot1:=`
 (`sumo`) and `blue:=`/`red:=` (`ctf`, `soccer`), each `baseline`, `template`, `none` or
 a controller file (`robot1:=my_sumo.py`).
-Rules and arenas: [Scenarios](https://verlab.github.io/hero_sim/scenarios/).
+Rules and arenas: [Scenarios](https://rafaelos134.github.io/hero_sim/scenarios/).
 
 ## Architecture
 
@@ -95,7 +99,7 @@ Rules and arenas: [Scenarios](https://verlab.github.io/hero_sim/scenarios/).
 The simulator steps Genesis at 100 Hz, runs the referee and the lidar model, and
 streams the state as JSON lines over TCP at 50 Hz. The bridge turns it into ROS
 topics at 25 Hz, adds sensor noise and sends velocity commands back. Details:
-[Simulator architecture](https://verlab.github.io/hero_sim/architecture/).
+[Simulator architecture](https://rafaelos134.github.io/hero_sim/architecture/).
 
 ## ROS interface
 
@@ -112,7 +116,7 @@ topics at 25 Hz, adds sensor noise and sends velocity commands back. Details:
 | `/game/state` | `std_msgs/String` | → you | JSON with score, time and round information |
 
 `N` runs from 0 to the number of robots minus 1. Per-scenario fields of
-`/game/state`: [ROS interface](https://verlab.github.io/hero_sim/ros-interface/).
+`/game/state`: [ROS interface](https://rafaelos134.github.io/hero_sim/ros-interface/).
 
 ![ROS topics](docs/assets/topics.svg)
 
@@ -133,14 +137,14 @@ the exact values.
 | `/flag/blue`, `/flag/red` | 0.5 and 2 cm | 6 cm |
 
 A beam that hits nothing still reports exactly 0.5 m. More in
-[Sensor noise model](https://verlab.github.io/hero_sim/noise-model/).
+[Sensor noise model](https://rafaelos134.github.io/hero_sim/noise-model/).
 
 ## Student kit
 
 `tools/build_kit.sh` builds `dist/hero_sim-kit-v<version>.zip`, a self-contained kit
 for students: slim simulator image with the Genesis 3D window, one folder per
 exercise with the template and a README, and the baselines as opponents. Each
-release attaches the zip. See [Student kit](https://verlab.github.io/hero_sim/student-kit/).
+release attaches the zip. See [Student kit](https://rafaelos134.github.io/hero_sim/student-kit/).
 
 ## Repository layout
 
@@ -167,7 +171,7 @@ ruff check .
 tests/e2e.sh sumo 30 robot0:=template robot1:=baseline   # Docker end to end
 ```
 
-Versioning, CI and the release process: [Development](https://verlab.github.io/hero_sim/development/).
+Versioning, CI and the release process: [Development](https://rafaelos134.github.io/hero_sim/development/).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Citation
