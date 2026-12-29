@@ -37,6 +37,7 @@ unzip hero_sim-kit-v1.0.0.zip && cd hero_sim-kit
 ./run.sh run sumo robot1:=sumo_baseline.py
 ./run.sh run soccer red:=soccer_baseline.py
 ./run.sh run ctf red:=ctf_baseline.py
+./run.sh check exercises/sumo/sumo.py   # the rules of the league, before pushing (needs python3)
 ```
 
 The simulator stays open between runs: students stop their node with `Ctrl-C`, edit the

@@ -6,7 +6,10 @@
 run.sh                  entry point
 docker/                 sim.Dockerfile (slim, cpu|gpu), ros.Dockerfile, compose files
 sim/psr_sim/            simulator package (version in __init__.py)
-ros_ws/src/psr_hero/    ROS package: bridge, noise model, utils, examples, baselines, templates
+ros_ws/src/psr_hero/    ROS package: bridge, noise model, utils, examples, baselines, templates,
+                        run_file.py (any controller file), hero_real_adapter.py (real robots)
+league/hero_league/     league server (standard library only): Git, checks, matches, web page
+rl/                     reinforcement learning for sumo: batched Genesis env, PPO, export
 kit/                    student kit sources
 tests/                  pytest suite, headless runs, Docker end-to-end script
 tools/                  build_kit.sh, render_media.py, capture_web.mjs, frames_to_gif.py
@@ -18,7 +21,7 @@ docs/                   this site (MkDocs Material)
 
 | Command | What it checks | Needs |
 |---|---|---|
-| `pytest` | lidar geometry, referees of all scenarios, noise model, examples/baselines/templates, version consistency | Python 3.10+, `numpy`, `pytest` |
+| `pytest` | lidar geometry, referees of all scenarios, noise model, examples/baselines/templates, launch files, league (checks, schedule, standings, Git snapshots), version consistency | Python 3.10+, `numpy`, `pytest`, `git` |
 | `ruff check .` | lint (pyflakes, pycodestyle, import order, bugbear) | `ruff` |
 | `shellcheck -S warning run.sh kit/run.sh tools/*.sh tests/*.sh docker/*.sh` | shell scripts | `shellcheck` |
 | `python tests/headless.py <scenario>` | controllers against the real physics, faster than real time, no ROS | Genesis (`.venv` or the simulator image) |
@@ -57,7 +60,13 @@ tests/e2e.sh ctf 30 blue:=template red:=baseline
   headless and checks that it answers on the web port.
 
 `docs.yml` builds the site and deploys it to GitHub Pages on every push to `main` and on
-release tags.
+release tags. The address follows the repository (`https://<owner>.github.io/<repo>/`), so a
+fork publishes its own copy: enable it once in **Settings → Pages → Source: GitHub
+Actions**, then run the *Docs* workflow (or push to `main`).
+
+To try the league server locally, point a configuration at a local Git repository
+(`"repo": "file:///path/to/repo"`) or a folder (`"path"`) and run `./run.sh league`; the
+matches need the Docker images of `./run.sh setup`.
 
 ## Versioning and releases
 

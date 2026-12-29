@@ -140,6 +140,37 @@ To keep several versions, copy the template (for example to `sumo_v2.py`, with
 `chmod +x`) and run it by name with `./run.sh node sumo_v2.py _robot:=0 _opponent:=1`,
 while the other side runs from another terminal.
 
+## Run your own file
+
+A controller file can live anywhere (for example in your team's repository). `demo` starts
+the scenario and runs it on the first side, against the baseline:
+
+```bash
+./run.sh demo sumo my_project/sumo.py                         # you are hero_0
+./run.sh demo soccer my_project/soccer.py red:=old/soccer.py   # against another file
+./run.sh demo ctf my_project/ctf.py red:=none                  # alone on the field
+```
+
+The file runs with the node name and the parameters of the launch file, so the same file
+works in the league and on the robot.
+
+## Before you submit
+
+The [league](league.md) accepts a file only if it passes the same checks as:
+
+```bash
+./run.sh check my_project/        # sumo.py, ctf.py, soccer.py
+```
+
+- Python 3.8 syntax (the version of ROS Noetic);
+- imports from the standard library, `numpy`, `rospy`, the ROS message packages and
+  `psr_hero` only;
+- no `subprocess`, `socket`, `multiprocessing`, `ctypes`, `os.system` or `exec`/`eval`.
+
+A learned policy follows the same rules: [Reinforcement learning](reinforcement-learning.md)
+exports it as one numpy file. To run the file on the real robots, see
+[Real HeRo robots](real-robot.md).
+
 ## Good habits
 
 - Keep ROS in the callbacks and the decision in a pure function of the inputs: it is

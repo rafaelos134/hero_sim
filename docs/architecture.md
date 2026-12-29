@@ -93,6 +93,18 @@ With `--http-port P` the simulator serves:
 | `./run.sh native` + `./run.sh ros` | host `.venv` | container | Genesis window and browser |
 | student kit | container with X11 (Linux, WSL2) or host `.venv` (macOS) | container | Genesis window |
 
+## Around the simulator
+
+Two parts of the platform reuse the simulator without changing it:
+
+- the **league server** (`league/hero_league`) starts one headless simulator container and
+  one ROS container per match, on a Docker network without internet access, with the team
+  files mounted read-only; it reads the score from `/state` like the web view
+  ([League server](league.md));
+- the **batched training environment** (`rl/sumo_env.py`) imports the robot builder, the
+  gains and the force limits of `world.py` and replays the referee's order of checks, with
+  thousands of rings in one Genesis scene ([Reinforcement learning](reinforcement-learning.md)).
+
 ## Adding a scenario
 
 1. Create `sim/psr_sim/scenarios/<name>.py` with a subclass of `Scenario`: set `name`,

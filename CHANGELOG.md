@@ -25,6 +25,11 @@ The version lives in `sim/psr_sim/__init__.py` (`__version__`).
   controller file run with numpy.
 - Real robots: `psr_hero/hero_real_adapter.py`, `run_file.py --real` and `./run.sh real`
   run a controller file unchanged on HeRo robots of verlab/hero_common.
+- Teaching guide: running the class league step by step (hand-in, configuration, Tailscale,
+  final, calendar), reinforcement learning and the real robots in a course. Writing a
+  controller: running your own file and the checks before a submission.
+- The documentation site follows the repository it is built in, so a fork publishes its own
+  copy on GitHub Pages.
 
 ### Fixed
 

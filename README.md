@@ -54,9 +54,9 @@ and, for the teacher, run the class league:
 ./run.sh real my_sumo.py _robot:=0 _opponent:=1   # the same file on real HeRo robots
 ```
 
-Guides: [League server](https://verlab.github.io/hero_sim/league/) (with Tailscale to
-open the page to the class), [Reinforcement learning](https://verlab.github.io/hero_sim/reinforcement-learning/),
-[Real HeRo robots](https://verlab.github.io/hero_sim/real-robot/).
+Guides: [League server](docs/league.md) (with Tailscale to open the page to the class),
+[Teaching guide](docs/teaching-guide.md), [Reinforcement learning](docs/reinforcement-learning.md),
+[Real HeRo robots](docs/real-robot.md).
 
 <p align="center"><img src="docs/assets/media/web-goto.gif" width="720" alt="Web view: two robots in the goto scenario"></p>
 
